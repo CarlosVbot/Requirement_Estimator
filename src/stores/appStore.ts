@@ -38,6 +38,7 @@ export const useAppStore = defineStore('app', () => {
   const estimationBundle = ref<EstimationBundle | null>(null)
   const saveStatus = ref<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const toastMessage = ref('')
+  const estimationConfirmationOpen = ref(false)
   let saveTimer: ReturnType<typeof setTimeout> | null = null
 
   const visibleQuestions = computed(() =>
@@ -269,8 +270,18 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  function requestEstimation(): void {
+    if (!project.value) return
+    estimationConfirmationOpen.value = true
+  }
+
+  function cancelEstimation(): void {
+    estimationConfirmationOpen.value = false
+  }
+
   function generateEstimation(): void {
     if (!project.value) return
+    estimationConfirmationOpen.value = false
     const bundle = estimateProject(project.value, settings.value)
     // Merge suggested criteria into project if empty selections
     if (project.value.acceptanceCriteria.length === 0) {
@@ -334,6 +345,7 @@ export const useAppStore = defineStore('app', () => {
     estimationBundle,
     saveStatus,
     toastMessage,
+    estimationConfirmationOpen,
     visibleQuestions,
     progress,
     currentSectionId,
@@ -356,6 +368,8 @@ export const useAppStore = defineStore('app', () => {
     goToSection,
     nextSection,
     prevSection,
+    requestEstimation,
+    cancelEstimation,
     generateEstimation,
     updateSettings,
     resetSettings,

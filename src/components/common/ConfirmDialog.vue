@@ -22,7 +22,9 @@ const emit = defineEmits<{
       :aria-labelledby="'confirm-title'"
     >
       <h2 id="confirm-title" class="modal__title">{{ title }}</h2>
-      <div class="modal__body">{{ message }}</div>
+      <div class="modal__body">
+        <slot>{{ message }}</slot>
+      </div>
       <div class="modal__actions">
         <button type="button" class="btn btn-secondary" @click="emit('cancel')">
           {{ cancelLabel || 'Cancelar' }}

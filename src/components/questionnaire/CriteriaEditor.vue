@@ -9,6 +9,17 @@ const emit = defineEmits<{
   'update:modelValue': [value: AcceptanceCriterion[]]
 }>()
 
+let customCriterionSequence = 0
+
+function nextCustomCriterionId(): string {
+  customCriterionSequence += 1
+  const randomPart =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10)
+  return `custom_${Date.now()}_${customCriterionSequence}_${randomPart}`
+}
+
 function updateItem(id: string, patch: Partial<AcceptanceCriterion>): void {
   emit(
     'update:modelValue',
@@ -24,10 +35,9 @@ function removeItem(id: string): void {
 }
 
 function addItem(): void {
-  const id = `custom_${crypto.randomUUID().slice(0, 8)}`
   emit('update:modelValue', [
     ...props.modelValue,
-    { id, text: '', source: 'custom', selected: true },
+    { id: nextCustomCriterionId(), text: '', source: 'custom', selected: true },
   ])
 }
 </script>

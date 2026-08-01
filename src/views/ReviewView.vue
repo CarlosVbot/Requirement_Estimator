@@ -22,7 +22,7 @@ const groups = computed(() => {
           id: q.id,
           text: q.text,
           display: empty ? 'Sin respuesta' : formatAnswerForDisplay(q.id, value),
-          flag: empty || unknown,
+          flag: (q.required === true && empty) || unknown,
         }
       }),
     }
@@ -86,7 +86,7 @@ function editSection(sectionId: string): void {
       <button type="button" class="btn btn-secondary" @click="store.goToView('questionnaire')">
         Anterior
       </button>
-      <button type="button" class="btn btn-primary" @click="store.generateEstimation()">
+      <button type="button" class="btn btn-primary" @click="store.requestEstimation()">
         Generar estimación
       </button>
     </div>

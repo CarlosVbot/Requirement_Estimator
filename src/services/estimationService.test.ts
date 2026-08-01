@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '@/config/defaultSettings'
+import { QUESTIONS } from '@/config/questions'
 import { createEmptyProject } from '@/models/project'
 import type { AnswerMap } from '@/models/question'
 import { estimateProject } from './estimationService'
@@ -22,6 +23,25 @@ function projectWithAnswers(answers: AnswerMap, title = 'Caso de prueba') {
 }
 
 describe('estimation scenarios', () => {
+  it('treats unanswered optional questions as empty with no rule-based time', () => {
+    const emptyProject = projectWithAnswers({})
+    const explicitEmptyProject = projectWithAnswers(
+      Object.fromEntries(
+        QUESTIONS.map((question) => [
+          question.id,
+          question.type === 'multi' ? [] : null,
+        ]),
+      ),
+    )
+
+    const empty = estimateProject(emptyProject, DEFAULT_SETTINGS)
+    const explicitEmpty = estimateProject(explicitEmptyProject, DEFAULT_SETTINGS)
+
+    expect(empty.result.threePoint).toEqual(explicitEmpty.result.threePoint)
+    expect(empty.result.complexityPoints).toBe(0)
+    expect(empty.pendingQuestions).toEqual([])
+  })
+
   it('1. simple saved search / report stays relatively low effort', () => {
     const project = projectWithAnswers(
       {

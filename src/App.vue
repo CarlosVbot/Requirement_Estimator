@@ -9,6 +9,8 @@ import ReviewView from '@/views/ReviewView.vue'
 import ResultsView from '@/views/ResultsView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import AboutView from '@/views/AboutView.vue'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import KofiButton from '@/components/common/KofiButton.vue'
 
 const store = useAppStore()
 
@@ -81,7 +83,7 @@ const showProjectNav = computed(() =>
           v-if="store.view === 'review'"
           type="button"
           class="btn btn-primary btn-sm"
-          @click="store.generateEstimation()"
+          @click="store.requestEstimation()"
         >
           Generar estimación
         </button>
@@ -91,5 +93,27 @@ const showProjectNav = computed(() =>
     <div v-if="store.toastMessage" class="toast" role="status" aria-live="polite">
       {{ store.toastMessage }}
     </div>
+
+    <ConfirmDialog
+      v-if="store.estimationConfirmationOpen"
+      title="Generar estimación"
+      message="Se generará una nueva estimación con las respuestas actuales."
+      confirm-label="Generar estimación"
+      @confirm="store.generateEstimation()"
+      @cancel="store.cancelEstimation()"
+    >
+      <div class="stack">
+        <p style="margin: 0">
+          Se generará una nueva estimación con las respuestas actuales. Las preguntas opcionales sin
+          respuesta se tomarán como vacías y aportarán 0 horas.
+        </p>
+        <p class="muted-sm" style="margin: 0">
+          Si SuiteScope te resulta útil, puedes apoyar su desarrollo con una donación.
+        </p>
+        <div>
+          <KofiButton size="sm" />
+        </div>
+      </div>
+    </ConfirmDialog>
   </div>
 </template>

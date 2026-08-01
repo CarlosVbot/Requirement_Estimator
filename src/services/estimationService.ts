@@ -310,7 +310,8 @@ function buildPending(
   for (const q of visible) {
     if (q.type === 'criteria' || q.type === 'record_details') continue
     const value = answers[q.id]
-    if (isEmptyAnswer(value) || isUnknownAnswer(value)) {
+    const unansweredRequired = q.required === true && isEmptyAnswer(value)
+    if (unansweredRequired || isUnknownAnswer(value)) {
       const id = `pending_${q.id}`
       if (!seen.has(id)) {
         seen.add(id)
@@ -409,8 +410,14 @@ function labelsForExternal(answers: Record<string, AnswerValue>): string[] {
 }
 
 export function estimateProject(project: Project, settings: EstimationSettings): EstimationBundle {
-  const answers = project.answers
+  // Optional unanswered questions are deliberately represented by an empty value.
+  // Rules do not match empty values, so their time contribution is always zero.
+  const answers: Record<string, AnswerValue> = { ...project.answers }
   const visible = getVisibleQuestions(answers, QUESTIONS)
+  for (const question of visible) {
+    if (question.required === true || question.id in answers) continue
+    answers[question.id] = question.type === 'multi' ? [] : null
+  }
   const acc = createAccumulator(settings)
   applyRules(acc, answers)
 
@@ -418,8 +425,19 @@ export function estimateProject(project: Project, settings: EstimationSettings):
     acc.riskIds.add('risk_many_unknowns')
   }
 
-  const unknownCount = countUnknownAnswers(answers, visible)
-  const conf = computeConfidence(acc.uncertaintyPoints, unknownCount, visible.length, acc, answers)
+  const confidenceQuestions = visible.filter(
+    (q) =>
+      q.required === true ||
+      (!isEmptyAnswer(answers[q.id]) && q.type !== 'criteria' && q.type !== 'record_details'),
+  )
+  const unknownCount = countUnknownAnswers(answers, confidenceQuestions)
+  const conf = computeConfidence(
+    acc.uncertaintyPoints,
+    unknownCount,
+    confidenceQuestions.length,
+    acc,
+    answers,
+  )
 
   if (conf.insufficient) {
     acc.classificationIds.add('technical_discovery')
